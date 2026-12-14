@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>கமலாலயம் என்னும் சாயீ காவியம்</title>
+<meta name="claude:search" content="A reading app for a Tamil devotional verse book on Shirdi Sai Baba, laid out like the printed book. Opens on the book's cover painting; readers scroll the verses, jump to a part, section or verse number, and tap a verse to see its plain meaning. Includes the book's own drawings and an audio bar that follows the verses. A Tamil e-book, poem reader or devotional app.">
+<meta name="description" content="கமலாலயம் என்னும் சாயீ காவியம் — ச. சுடலைமுத்து (சிவபாதசேகரன்). ஸ்ரீ சாயீ சத்சரித்திரத்தின் தமிழ்ப் பாடல் வடிவம், தெளிவுரையுடன்.">
+<meta name="theme-color" content="#fffdf8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="கமலாலயம்">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;600;700&family=Tiro+Tamil&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<section id="cover" tabindex="0" aria-label="அட்டை — தொட்டுப் படிக்கத் தொடங்குங்கள்">
+  <div class="frame">
+    <div class="titles"><h1>கமலாலயம்</h1><p class="en">என்னும்</p><p class="t2">சாயீ காவியம்</p></div>
+    <div class="mat"><img src="images/cover.jpg" alt="ஷீரடி சாயீ பாபாவின் ஓவியம் — நூலின் அட்டைப் படம்"></div>
+    <div class="by">ஆசிரியர்<br><b>ச. சுடலைமுத்து</b><br>(சிவபாதசேகரன்)</div>
+  </div>
+  <div class="go">
+    <button id="resume" hidden></button>
+    <span class="hint"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg>தொட்டு அல்லது மேலே தள்ளிப் படிக்கத் தொடங்குங்கள்</span>
+  </div>
+</section>
+
+<header>
+  <button id="openToc" aria-label="பொருளடக்கம்"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <div class="run" id="run"></div>
+  <button class="aa" id="aa" aria-label="எழுத்தின் அளவு">அ<sup>+</sup></button>
+</header>
+
+<main id="page" aria-live="polite"></main>
+
+<div id="bar" hidden>
+  <button id="prev" aria-label="முந்தைய பாடல்"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="play" id="play" aria-label="கேட்க"><svg viewBox="0 0 24 24" id="pi"><path d="M8 5v14l11-7z"/></svg></button>
+  <button id="next" aria-label="அடுத்த பாடல்"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="lbl" id="lbl"></div>
+  <button id="stop" aria-label="ஒலியை மூடு"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="prog" role="slider" aria-label="ஒலியின் இடம்" tabindex="0"><i><b id="pb"></b></i></div>
+</div>
+<audio id="au" preload="none"></audio>
+
+<nav id="toc" aria-label="பொருளடக்கம்">
+  <div class="top"><button id="closeToc" aria-label="மூடு"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>பொருளடக்கம்</h2></div>
+  <form class="find" id="find"><label for="num">பாடல் எண் (1 – 2041)</label><div><input id="num" inputmode="numeric" pattern="[0-9]*" placeholder="எ.கா. 20" autocomplete="off"><button>செல்க</button></div><p id="msg"></p></form>
+  <div id="parts"></div>
+  <div class="about">
+    <button id="install" hidden>இந்தச் செயலியை முகப்புத் திரையில் சேர்க்க</button>
+    <p id="iosHint" hidden>ஐஃபோனில்: கீழே உள்ள “பகிர்” (Share) குறியைத் தொட்டு, “Add to Home Screen” என்பதைத் தேர்ந்தெடுங்கள்.</p>
+    <p><b>கமலாலயம் என்னும் சாயீ காவியம்</b><br>ஆசிரியர் ச. சுடலைமுத்து (சிவபாதசேகரன்), காசிமேசர்புரம், குற்றாலம். முதற்பதிப்பு 2016.<br>நூலில் உள்ள ஓவியங்களுடன்.</p>
+    <p class="small">இணையம் இல்லாதபோதும், ஒருமுறை திறந்த பகுதிகளைப் படிக்கலாம்.</p>
+  </div>
+</nav>
+<div id="toast" role="status"></div>
+
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

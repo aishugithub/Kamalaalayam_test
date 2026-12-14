@@ -13,7 +13,7 @@ const page = $('#page');
 let IDX = null, SECS = [];                 // index; flat ordered list of sections (with .part)
 const cache = {}, timing = {};             // section id -> parsed file / timing (or null)
 let shown = [];                            // section ids now on the page, in order
-let sel = null;
+const TB = `<div class="tb"><button data-a="tel" aria-expanded="false">தெளிவுரை<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>`;
 
 // ---------------------------------------------------------------- loading
 async function loadIndex() {
@@ -47,14 +47,15 @@ function secHtml(sec, d) {
     const lines = it.lines.map(l => `<p>${clean(l)}</p>`).join('');
     if (it.t === 'block') {
       const tap = it.meaning ? ` v" tabindex="0" data-i="${i}` : '';   // a துதி with its own தெளிவுரை can be tapped like a verse
-      return `<div class="blk${it.lines.length === 1 ? ' solo' : ''}${tap}" id="${id}">${lines}</div>`;
+      return `<div class="blk${it.lines.length === 1 ? ' solo' : ''}${tap}" id="${id}">${lines}${it.meaning ? TB : ''}</div>`;
     }
-    return `<article class="v" id="${id}" data-n="${it.n}" data-i="${i}" tabindex="0"><span class="no">${it.n}</span>${it.printed ? `<span class="pr">அச்சில் ${it.printed}</span>` : ''}${lines}</article>`;
+    return `<article class="v" id="${id}" data-n="${it.n}" data-i="${i}" tabindex="0"><span class="no">${it.n}</span>${it.printed ? `<span class="pr">அச்சில் ${it.printed}</span>` : ''}${lines}${TB}</article>`;
   }).join('') + `</section>`;
 }
 function edgeStart() {
   const first = SECS.findIndex(s => s.id === shown[0]);
   page.querySelector('.edge.start')?.remove();
+  if (first === 0) page.insertAdjacentHTML('afterbegin', `<div class="edge start"><button data-cover><img src="images/cover.jpg" alt="">அட்டைப் பக்கம்</button></div>`);
   if (first > 0 && SECS[first - 1].ready) {
     const p = SECS[first - 1];
     page.insertAdjacentHTML('afterbegin', `<div class="edge start"><button data-prev="${p.id}">← முந்தைய பகுதி: ${E(label(p))}</button></div>`);
@@ -82,7 +83,7 @@ async function appendSec(id) {
   loadTiming(id).then(() => offerAudio());
 }
 async function openSection(id, then) {
-  page.innerHTML = '<p class="loading">ஏற்றுகிறது…</p>'; shown = []; select(null);
+  page.innerHTML = '<p class="loading">ஏற்றுகிறது…</p>'; shown = [];
   try { await appendSec(id); } catch { page.innerHTML = '<p class="loading">இப்பகுதியைத் திறக்க இணைய இணைப்பு தேவை.</p>'; return false; }
   page.querySelector('.loading')?.remove();
   edgeStart();
@@ -109,7 +110,8 @@ async function goVerse(n, opts = {}) {
   const d = cache[s.id], a = KParse.anchor(d.items, n);
   document.getElementById(`${s.id}-${a}`)?.scrollIntoView({ block: 'start' });   // a jump is instant; only the audio follows smoothly
   const i = d.items.findIndex(x => x.t === 'verse' && x.n === n);
-  if (opts.select !== false) setTimeout(() => select(document.getElementById(`${s.id}-${i}`)), 350);
+  const el = document.getElementById(`${s.id}-${i}`);
+  if (el && opts.select !== false) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
   return 'ok';
 }
 async function goSection(id) { await openSection(id); }
@@ -123,14 +125,15 @@ function routeHash() {
 addEventListener('hashchange', () => { closeToc(); routeHash(); });
 
 // ---------------------------------------------------------------- verse selection and தெளிவுரை
-function select(el) {
-  if (sel === el) return;
-  document.querySelectorAll('.acts,.tel').forEach(x => x.remove());
-  sel?.classList.remove('sel');
-  sel = el; if (!el) return;
-  el.classList.add('sel');
-  const id = el.closest('.sec').dataset.id, hasAudio = !!timing[id];
-  el.insertAdjacentHTML('beforeend', `<div class="acts"><button data-a="tel">தெளிவுரை</button>${hasAudio && el.dataset.n ? '<button data-a="hear">இங்கிருந்து கேள்</button>' : ''}</div>`);
+// one tap on a verse (or on its தெளிவுரை button) opens its தெளிவுரை just below it; another tap closes it
+function toggleTel(v) {
+  const open = v.classList.toggle('sel');
+  v.querySelector('.tb button')?.setAttribute('aria-expanded', open);
+  v.querySelectorAll('.tel,.acts').forEach(x => x.remove());
+  if (!open) return;
+  const id = v.closest('.sec').dataset.id, d = cache[id];
+  const hear = timing[id] && v.dataset.n ? '<div class="acts"><button data-a="hear">இங்கிருந்து கேள்</button></div>' : '';
+  v.querySelector('.tb').insertAdjacentHTML('beforebegin', telHtml(d.items[+v.dataset.i], d.meta.telivurai) + hear);
 }
 function telHtml(it, status) {
   if (!it.meaning) return `<div class="tel none">இப்பாடலுக்கான தெளிவுரை விரைவில்.</div>`;
@@ -142,28 +145,30 @@ function telHtml(it, status) {
 page.addEventListener('click', e => {
   const nav = e.target.closest('button[data-next],button[data-prev]');
   if (nav) { nav.dataset.next ? appendSec(nav.dataset.next) : openSection(nav.dataset.prev, 'end'); return; }
-  if (e.target.closest('.tel')) return;
-  const b = e.target.closest('button[data-a]'), v = e.target.closest('.v');
-  if (b) {
-    e.stopPropagation();
-    const id = v.closest('.sec').dataset.id;
-    if (b.dataset.a === 'hear') { playFrom(id, v.dataset.n); return; }
-    const open = v.querySelector('.tel');
-    if (open) { open.remove(); b.classList.remove('on'); return; }
-    b.classList.add('on');
-    v.insertAdjacentHTML('beforeend', telHtml(cache[id].items[+v.dataset.i], cache[id].meta.telivurai));
-    return;
-  }
-  select(v && sel !== v ? v : null);
+  if (e.target.closest('button[data-cover]')) { showCover(); return; }
+  if (e.target.closest('.tel')) return;                       // reading the meaning does not close it
+  const v = e.target.closest('.v'); if (!v) return;
+  if (e.target.closest('button[data-a="hear"]')) { playFrom(v.closest('.sec').dataset.id, v.dataset.n); return; }
+  if (!e.target.closest('.tb') && String(getSelection())) return;   // the reader is selecting text
+  toggleTel(v);
 });
-page.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.v')) select(e.target); });
+page.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.v')) toggleTel(e.target); });
 
-// text size
-const sizes = [16, 18, 20, 23, 26];
-let fsI = LS.get('size', 1);
-const applySize = () => { document.documentElement.style.setProperty('--fs', sizes[fsI] + 'px'); wraps(); };
+// text size: அ− and அ+ in the top bar
+const sizes = [14, 16, 18, 20, 23, 26];
+let fsI = Math.max(0, sizes.indexOf(LS.get('fs', [16, 18, 20, 23, 26][LS.get('size', 1)] || 18)));
+const applySize = () => {
+  document.documentElement.style.setProperty('--fs', sizes[fsI] + 'px'); wraps();
+  $('#aMinus').disabled = fsI === 0; $('#aPlus').disabled = fsI === sizes.length - 1;
+};
 applySize();
-$('#aa').onclick = () => { fsI = (fsI + 1) % sizes.length; LS.set('size', fsI); applySize(); toast(`எழுத்தின் அளவு ${sizes[fsI]}`); };
+const resize = d => {
+  const k = Math.max(0, Math.min(sizes.length - 1, fsI + d)); if (k === fsI) return;
+  const top = [...page.querySelectorAll('.v')].find(v => v.getBoundingClientRect().bottom > 72);   // keep the same verse in view
+  fsI = k; LS.set('fs', sizes[fsI]); applySize(); top?.scrollIntoView({ block: 'start' });
+  toast(`எழுத்தின் அளவு ${sizes[fsI]}`);
+};
+$('#aMinus').onclick = () => resize(-1); $('#aPlus').onclick = () => resize(1);
 
 // ---------------------------------------------------------------- where am I (running head, saved place, next section)
 let curSec = null, saveT, lastPos = 0, whereT;
@@ -274,7 +279,24 @@ if ('mediaSession' in navigator) {
 // ---------------------------------------------------------------- cover, install, start
 let tt; function toast(t) { const x = $('#toast'); x.textContent = t; x.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => x.classList.remove('show'), 2600); }
 const cover = $('#cover');
-function hideCover() { if (cover.hidden) return; cover.classList.add('gone'); setTimeout(() => { cover.hidden = true; }, 650); }
+let coverT;
+function hideCover() { if (cover.hidden) return; cover.classList.add('gone'); clearTimeout(coverT); coverT = setTimeout(() => { cover.hidden = true; }, 650); }
+// back to the cover: from the contents, the button above பா. 1, or pulling down at the very top of the book
+function showCover() {
+  closeToc(); clearTimeout(coverT);
+  if (lastPos > 1) { resumeAt = lastPos; const r = $('#resume'); r.textContent = `தொடர்ந்து படிக்க: பா. ${lastPos}`; r.hidden = false; }
+  cover.hidden = false; void cover.offsetWidth; cover.classList.remove('gone'); cover.focus();
+}
+$('#toCover').onclick = showCover;
+const atBookTop = () => scrollY <= 0 && shown[0] === SECS[0]?.id && cover.hidden && !$('#toc').classList.contains('open');
+let pullY = null, wheelUp = 0, wheelT;
+addEventListener('touchstart', e => { pullY = atBookTop() ? e.touches[0].clientY : null; }, { passive: true });
+addEventListener('touchmove', e => { if (pullY !== null && e.touches[0].clientY - pullY > 90) { pullY = null; showCover(); } }, { passive: true });
+addEventListener('wheel', e => {
+  if (e.deltaY >= 0 || !atBookTop()) { wheelUp = 0; return; }
+  wheelUp -= e.deltaY; clearTimeout(wheelT); wheelT = setTimeout(() => { wheelUp = 0; }, 400);
+  if (wheelUp > 240) { wheelUp = 0; showCover(); }
+}, { passive: true });
 function onSwipeUp(el, fn) {
   let y0 = null;
   el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });

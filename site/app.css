@@ -74,11 +74,15 @@ figure img{width:100%;height:auto;display:block;border:1px solid #e2d6c2;backgro
 .loading{text-align:center;color:var(--soft);padding:40px 0}
 
 /* audio bar */
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--ink);color:#fff8ec;padding:6px 8px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;align-items:center;gap:2px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--ink);color:#fff8ec;padding:6px 8px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto auto;align-items:center;gap:2px}
 #bar .lbl{font-size:14px;padding-left:8px;line-height:1.35}
 #bar .lbl small{display:block;color:#d9c7ae;font-size:12px}
 #bar .play{width:48px;height:48px;border-radius:50%;background:var(--gold);color:var(--ink)}
 #bar .play svg{fill:currentColor;stroke:none}
+#speed{font-size:15px;font-weight:600;color:var(--gold)}
+#rates{grid-column:1/-1;display:flex;justify-content:center;gap:4px;padding:4px 0}
+#rates button{flex:1;max-width:72px;font-size:15px;border:1px solid #5a4636;border-radius:22px}
+#rates button[aria-pressed="true"]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 #prog{grid-column:1/-1;height:18px;display:flex;align-items:center;cursor:pointer}
 #prog i{display:block;height:3px;width:100%;background:#5a4636;border-radius:2px;overflow:hidden}
 #prog i b{display:block;height:100%;width:0;background:var(--gold)}

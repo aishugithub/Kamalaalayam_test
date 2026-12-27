@@ -270,6 +270,19 @@ $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 $('#stop').onclick = () => { au.pause(); au.removeAttribute('src'); au.load(); P.sec = null; P.k = -1; document.querySelectorAll('.now').forEach(x => x.classList.remove('now')); $('#bar').hidden = true; };
 $('#prog').onclick = e => { if (!P.sec || !au.duration) return; const r = e.currentTarget.getBoundingClientRect(); au.currentTime = (e.clientX - r.left) / r.width * au.duration; followAfter = 0; };
 $('#prog').onkeydown = e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
+// speed: the choice is kept for the next visit; defaultPlaybackRate keeps it when another recording is loaded
+const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
+$('#rates').innerHTML = RATES.map(r => `<button data-r="${r}">${r}×</button>`).join('');
+function setRate(r) {
+  if (!RATES.includes(r)) r = 1;
+  au.defaultPlaybackRate = au.playbackRate = r;
+  $('#speed').textContent = r + '×'; $('#speed').setAttribute('aria-label', `ஒலி வேகம்: ${r} மடங்கு`);
+  document.querySelectorAll('#rates button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === r));
+}
+function showRates(on) { $('#rates').hidden = !on; $('#speed').setAttribute('aria-expanded', on); }
+$('#speed').onclick = () => showRates($('#rates').hidden);
+$('#rates').onclick = e => { const b = e.target.closest('button'); if (!b) return; setRate(+b.dataset.r); LS.set('rate', +b.dataset.r); showRates(false); $('#speed').focus(); };
+setRate(LS.get('rate', 1));
 if ('mediaSession' in navigator) {
   const ms = navigator.mediaSession;
   ms.setActionHandler('play', () => au.play()); ms.setActionHandler('pause', () => au.pause());

@@ -44,7 +44,9 @@
   <button class="play" id="play" aria-label="கேட்க"><svg viewBox="0 0 24 24" id="pi"><path d="M8 5v14l11-7z"/></svg></button>
   <button id="next" aria-label="அடுத்த பாடல்"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   <div class="lbl" id="lbl"></div>
+  <button id="speed" aria-label="ஒலி வேகம்: 1 மடங்கு" aria-expanded="false" aria-controls="rates">1×</button>
   <button id="stop" aria-label="ஒலியை மூடு"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="rates" role="group" aria-label="ஒலி வேகம்" hidden></div>
   <div id="prog" role="slider" aria-label="ஒலியின் இடம்" tabindex="0"><i><b id="pb"></b></i></div>
 </div>
 <audio id="au" preload="none"></audio>

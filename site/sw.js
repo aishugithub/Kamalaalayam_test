@@ -1,9 +1,9 @@
 // Service worker: lets the book open without internet once it has been opened.
 // Change VERSION whenever index.html, app.css, app.js, parse.js or the icons change, so phones pick them up.
-// Content files (content/*.md, index.json) and timing files are served from the cache at once and refreshed
+// Content files (content/*.md, index.json) are served from the cache at once and refreshed
 // in the background, so a text fix made on GitHub reaches a phone the second time the book is opened.
 // Recordings (mp3) are not stored for offline use yet: they always come from the network.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const SHELL = 'kamalaalayam-shell-' + VERSION, DATA = 'kamalaalayam-data', FONTS = 'kamalaalayam-fonts';
 const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'parse.js', 'record.js', 'manifest.webmanifest',
   'images/cover.jpg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
@@ -40,7 +40,12 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     const p = url.pathname;
     if (/\.(mp3|m4a|wav|ogg|opus)$/i.test(p)) return;                       // recordings: network only
-    if (p.includes('/content/') || /\/audio\/[^/]+\.json$/.test(p) || p.includes('/images/')) { e.respondWith(fresh(req, DATA)); return; }
+    if (/\/audio\/[^/]+\.json$/.test(p)) {                                      // timings: must match the recording, so the newest first
+      e.respondWith(fetch(req, { cache: 'no-cache' }).then(async r => { if (r.ok) (await caches.open(DATA)).put(req, r.clone()); return r; })
+        .catch(async () => (await caches.match(req, { ignoreSearch: true })) || new Response('', { status: 504 })));
+      return;
+    }
+    if (p.includes('/content/') || p.includes('/images/')) { e.respondWith(fresh(req, DATA)); return; }
     e.respondWith((async () => {
       const hit = await caches.match(req, { ignoreSearch: true });
       if (hit) return hit;

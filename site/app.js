@@ -132,7 +132,7 @@ function toggleTel(v) {
   v.querySelectorAll('.tel,.acts').forEach(x => x.remove());
   if (!open) return;
   const id = v.closest('.sec').dataset.id, d = cache[id];
-  const hear = timing[id] && v.dataset.n ? '<div class="acts"><button data-a="hear">இங்கிருந்து கேள்</button></div>' : '';
+  const hear = v.dataset.n in (timing[id]?.times || {}) ? '<div class="acts"><button data-a="hear">இங்கிருந்து கேள்</button></div>' : '';
   v.querySelector('.tb').insertAdjacentHTML('beforebegin', telHtml(d.items[+v.dataset.i], d.meta.telivurai) + hear);
 }
 function telHtml(it, status) {
@@ -236,7 +236,7 @@ async function load(id) {
 }
 async function playFrom(id, n) {
   if (P.sec !== id && !await load(id)) return;
-  if (n != null) { const m = P.marks.find(x => String(x.n) === String(n)); if (m) seek(m.at); }
+  if (n != null) { const m = P.marks.find(x => String(x.n) === String(n)); if (!m) { toast(`பா. ${n}: ஒலிப்பதிவு விரைவில்`); return; } seek(m.at); }
   $('#bar').hidden = false; followAfter = 0;
   au.play().catch(() => toast('ஒலியை இயக்க முடியவில்லை'));
 }

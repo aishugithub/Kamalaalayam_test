@@ -329,6 +329,13 @@ const standalone = matchMedia('(display-mode: standalone)').matches || navigator
 if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $('#iosHint').hidden = false;
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+// recording mode (record.js), for the person recording the book: ?record in the link, or five taps on the book's name in the contents
+function recordMode() { if ($('#recMode')) return; LS.set('record', true); const x = document.createElement('script'); x.id = 'recMode'; x.src = 'record.js'; document.body.append(x); }
+if (new URLSearchParams(location.search).has('record')) { LS.set('record', true); history.replaceState(null, '', location.pathname + location.hash); }
+if (LS.get('record', false)) recordMode();
+let taps = [];
+$('.about b').onclick = () => { taps = [...taps.slice(-4), Date.now()]; if (taps.length === 5 && taps[4] - taps[0] < 3000) { taps = []; closeToc(); hideCover(); recordMode(); } };
+
 (async () => {
   try { await loadIndex(); } catch { page.innerHTML = '<p class="loading">நூலைத் திறக்க இணைய இணைப்பு தேவை.</p>'; return; }
   resumeAt = +LS.get('pos', 0);

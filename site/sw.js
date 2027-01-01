@@ -3,9 +3,9 @@
 // Content files (content/*.md, index.json) are served from the cache at once and refreshed
 // in the background, so a text fix made on GitHub reaches a phone the second time the book is opened.
 // Recordings (mp3) are not stored for offline use yet: they always come from the network.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const SHELL = 'kamalaalayam-shell-' + VERSION, DATA = 'kamalaalayam-data', FONTS = 'kamalaalayam-fonts';
-const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'parse.js', 'record.js', 'virivu.js', 'manifest.webmanifest',
+const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'parse.js', 'record.js', 'manifest.webmanifest',
   'images/cover.jpg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -19,6 +19,7 @@ self.addEventListener('install', e => {
       const ids = idx.parts.flatMap(p => p.sections).filter(s => s.ready).map(s => 'content/' + s.id + '.md').concat('content/virivu.json');
       await Promise.all(ids.map(u => fetch(u, { cache: 'no-cache' }).then(x => x.ok && data.put(u, x)).catch(() => {})));
     } catch {}
+    await (await caches.open(SHELL)).add('virivu.js').catch(() => {});   // optional: absent in a public version
     self.skipWaiting();
   })());
 });

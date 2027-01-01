@@ -26,7 +26,7 @@
       out += li ? `<li>${rich(l.slice(2))}</li>` : `<p>${rich(l)}</p>`;
     }
     return out + (open ? '</ul>' : '');
-  }).join('') + `<p class="vkey">மூலம்: வி = விளக்கவுரை, ஆ = இலக்கிய ஆய்வு, ந = நயவுரை (எண் = தொகுதி), அறி = நூல் அறிமுகம், தெ = தெளிவுரை, கே. = ஆசிரியரிடம் கேள்வி எண். <span class="new">புதிது</span> = இப்போது எழுதியது; முன் ஆவணங்களில் இல்லை.</p>`;
+  }).join('') + `<p class="vkey">மூலம்: வி = விளக்கவுரை, ஆ = இலக்கிய ஆய்வு, ந = நயவுரை (எண் = தொகுதி), அறி = நூல் அறிமுகம், போ = நூல் போற்றி, தெ = தெளிவுரை, கே. = ஆசிரியரிடம் கேள்வி எண். <span class="new">புதிது</span> = இப்போது எழுதியது; முன் ஆவணங்களில் இல்லை.</p>`;
   const keyOf = v => v.dataset.n || 'u:' + v.querySelector('p')?.textContent;
   const block = d => `<div class="vir"><h3>விரிவான தெளிவுரை</h3>${html(d)}</div>`;
   // one tap opens both: the short தெளிவுரை (app.js), then the விரிவுரை right below it; they also close together
